@@ -1,0 +1,257 @@
+import Link from "next/link";
+import {
+  ArrowRight,
+  FileText,
+  FlaskConical,
+  ShieldCheck,
+  Microscope,
+  PackageCheck,
+} from "lucide-react";
+import { microcopy } from "@/config/site.config";
+import { productSpecs } from "@/config/products.config";
+import { faqItems } from "@/config/faq.config";
+import { getLines, lowestPerVialCents } from "@/lib/products";
+import { formatUSD } from "@/lib/utils";
+import { organizationJsonLd, websiteJsonLd, productJsonLd } from "@/lib/seo";
+import { buttonVariants } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { TrustStrip } from "@/components/trust-strip";
+import { FaqAccordion } from "@/components/faq-accordion";
+import { cn } from "@/lib/utils";
+
+export default function HomePage() {
+  const lines = getLines();
+  const jsonLd = [organizationJsonLd(), websiteJsonLd(), ...productJsonLd()];
+
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+
+      {/* Hero */}
+      <section className="border-b border-border bg-gradient-to-b from-accent-soft/40 to-surface">
+        <div className="container-page grid items-center gap-12 py-16 lg:grid-cols-[1.1fr_0.9fr] lg:py-24">
+          <div>
+            <Badge variant="soft">
+              <FlaskConical className="size-3.5" aria-hidden="true" />
+              Research / Laboratory Use Only
+            </Badge>
+            <h1 className="mt-5 text-balance text-4xl font-semibold tracking-tight sm:text-5xl">
+              Sterile bacteriostatic water, documented per lot.
+            </h1>
+            <p className="mt-5 max-w-xl text-pretty text-lg leading-relaxed text-muted-foreground">
+              {microcopy.heroSubline}
+            </p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Link href="/shop" className={cn(buttonVariants({ size: "lg" }))}>
+                Shop vials <ArrowRight className="size-4" />
+              </Link>
+              <Link
+                href="/coa"
+                className={cn(buttonVariants({ variant: "outline", size: "lg" }))}
+              >
+                <FileText className="size-4" /> View testing &amp; COAs
+              </Link>
+            </div>
+            <p className="mt-5 text-xs text-muted-foreground">
+              {microcopy.disclosure}
+            </p>
+          </div>
+
+          {/* Spec card visual */}
+          <div className="rounded-2xl border border-border bg-card p-6 shadow-md">
+            <div className="flex items-center justify-between border-b border-border pb-4">
+              <span className="font-mono text-xs uppercase tracking-widest text-accent">
+                Specification
+              </span>
+              <Microscope className="size-5 text-muted-foreground" aria-hidden="true" />
+            </div>
+            <dl className="mt-4 space-y-3">
+              {productSpecs.slice(0, 5).map((spec) => (
+                <div
+                  key={spec.label}
+                  className="flex items-baseline justify-between gap-4 text-sm"
+                >
+                  <dt className="text-muted-foreground">{spec.label}</dt>
+                  <dd className="text-right font-medium">{spec.value}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </div>
+
+        <div className="container-page pb-12">
+          <TrustStrip />
+        </div>
+      </section>
+
+      {/* Product overview */}
+      <section className="container-page py-20">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div className="max-w-2xl">
+            <h2 className="text-3xl font-semibold tracking-tight">
+              Two lines. Six pack sizes. Better per-vial value at volume.
+            </h2>
+            <p className="mt-3 text-muted-foreground">
+              The 10ML line is our hero presentation. Need a smaller format?
+              Switch to 3ML on the shop page. Per-vial pricing is shown on every
+              tier.
+            </p>
+          </div>
+          <Link href="/shop" className={cn(buttonVariants({ variant: "ghost" }))}>
+            All pack sizes <ArrowRight className="size-4" />
+          </Link>
+        </div>
+
+        <div className="mt-10 grid gap-6 md:grid-cols-2">
+          {lines.map((line) => (
+            <div
+              key={line.id}
+              className="flex flex-col rounded-2xl border border-border bg-card p-7"
+            >
+              <div className="flex items-center justify-between">
+                <span className="font-mono text-2xl font-semibold tracking-tight text-accent">
+                  {line.volume}
+                </span>
+                {line.primary && <Badge variant="soft">Hero line</Badge>}
+              </div>
+              <h3 className="mt-3 text-lg font-semibold">{line.name}</h3>
+              <p className="mt-2 flex-1 text-sm text-muted-foreground">
+                {line.summary}
+              </p>
+              <div className="mt-5 flex items-end justify-between border-t border-border pt-5">
+                <div>
+                  <p className="text-xs text-muted-foreground">From</p>
+                  <p className="text-xl font-semibold tabular-nums">
+                    {formatUSD(lowestPerVialCents(line))}{" "}
+                    <span className="text-sm font-normal text-muted-foreground">
+                      / vial
+                    </span>
+                  </p>
+                </div>
+                <Link
+                  href={`/shop?line=${line.id}`}
+                  className={cn(buttonVariants({ variant: "outline", size: "sm" }))}
+                >
+                  Shop {line.volume}
+                </Link>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* COA / testing proof */}
+      <section className="border-y border-border bg-surface-subtle">
+        <div className="container-page grid gap-10 py-20 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
+          <div>
+            <Badge variant="soft">
+              <ShieldCheck className="size-3.5" aria-hidden="true" /> Trust engine
+            </Badge>
+            <h2 className="mt-4 text-3xl font-semibold tracking-tight">
+              Per-lot certificates, not marketing claims.
+            </h2>
+            <p className="mt-3 text-muted-foreground">
+              Every released lot is tested by a third-party laboratory. Each
+              certificate lists the lot number, test date, methods, identity, and
+              storage — published batch by batch as lots clear.
+            </p>
+            <Link href="/coa" className={cn(buttonVariants(), "mt-6")}>
+              <FileText className="size-4" /> Open the COA / Testing hub
+            </Link>
+          </div>
+
+          <ul className="grid gap-4 sm:grid-cols-2">
+            {[
+              {
+                icon: FlaskConical,
+                title: "Endotoxin (LAL, USP <85>)",
+                body: "Bacterial endotoxin testing on every released lot.",
+              },
+              {
+                icon: Microscope,
+                title: "Microbial testing",
+                body: "Checked for microbial contamination per lot.",
+              },
+              {
+                icon: FileText,
+                title: "Batch-specific COAs",
+                body: "Lot number, test date, method, identity, storage.",
+              },
+              {
+                icon: PackageCheck,
+                title: "Sterile presentation",
+                body: "Sealed multi-dose vials, made in the USA.",
+              },
+            ].map(({ icon: Icon, title, body }) => (
+              <li key={title} className="rounded-xl border border-border bg-card p-5">
+                <Icon className="size-5 text-accent" aria-hidden="true" />
+                <h3 className="mt-3 text-sm font-semibold">{title}</h3>
+                <p className="mt-1 text-sm text-muted-foreground">{body}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {/* Full specs */}
+      <section className="container-page py-20">
+        <h2 className="text-3xl font-semibold tracking-tight">Specifications</h2>
+        <dl className="mt-8 grid gap-x-10 gap-y-5 sm:grid-cols-2">
+          {productSpecs.map((spec) => (
+            <div
+              key={spec.label}
+              className="flex items-baseline justify-between gap-6 border-b border-border pb-4"
+            >
+              <dt className="text-sm text-muted-foreground">{spec.label}</dt>
+              <dd className="text-right text-sm font-medium">{spec.value}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      {/* FAQ teaser */}
+      <section className="border-t border-border bg-surface-subtle">
+        <div className="container-page py-20">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <h2 className="text-3xl font-semibold tracking-tight">
+              Frequently asked
+            </h2>
+            <Link href="/faq" className={cn(buttonVariants({ variant: "ghost" }))}>
+              All questions <ArrowRight className="size-4" />
+            </Link>
+          </div>
+          <div className="mt-8">
+            <FaqAccordion items={faqItems.slice(0, 5)} />
+          </div>
+        </div>
+      </section>
+
+      {/* Final CTA */}
+      <section className="container-page py-20">
+        <div className="rounded-2xl border border-border bg-foreground px-8 py-14 text-center text-background">
+          <h2 className="text-balance text-3xl font-semibold tracking-tight">
+            Order sterile, documented bacteriostatic water.
+          </h2>
+          <p className="mx-auto mt-3 max-w-xl text-background/70">
+            Free shipping on every order and pack size. Per-lot documentation.
+          </p>
+          <div className="mt-8 flex justify-center">
+            <Link
+              href="/shop"
+              className={cn(
+                buttonVariants({ size: "lg" }),
+                "bg-background text-foreground hover:bg-background/90",
+              )}
+            >
+              Shop now <ArrowRight className="size-4" />
+            </Link>
+          </div>
+          <p className="mt-6 text-xs text-background/60">{microcopy.disclosure}</p>
+        </div>
+      </section>
+    </>
+  );
+}
