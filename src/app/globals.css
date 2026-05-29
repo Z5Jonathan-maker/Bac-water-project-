@@ -58,7 +58,7 @@
   --accent-soft: #e6f2f4;
   --ring: #0e7490;
   --success: #0f7a4d;
-  --warning: #9a6700;
+  --warning: #7a5200;
 }
 
 * {
@@ -103,4 +103,14 @@ body {
   width: 100%;
   max-width: 80rem;
   padding-inline: 1.25rem;
+}
+
+/* Blueprint grid — subtle technical backdrop, faded toward edges */
+@utility bg-blueprint {
+  background-image:
+    linear-gradient(to right, var(--color-border) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--color-border) 1px, transparent 1px);
+  background-size: 32px 32px;
+  -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 0%, #000 35%, transparent 75%);
+  mask-image: radial-gradient(ellipse 80% 70% at 50% 0%, #000 35%, transparent 75%);
 }

@@ -33,7 +33,7 @@ export default function ContactPage() {
             <h2 className="mt-3 text-sm font-semibold">Email us</h2>
             <a
               href={`mailto:${siteConfig.contactEmail}`}
-              className="mt-1 block text-sm text-accent underline-offset-2 hover:underline"
+              className="mt-1 block text-sm text-accent underline underline-offset-2"
             >
               {siteConfig.contactEmail}
             </a>
@@ -44,7 +44,7 @@ export default function ContactPage() {
             <h2 className="mt-3 text-sm font-semibold">Looking for a COA?</h2>
             <p className="mt-1 text-sm text-muted-foreground">
               Per-lot certificates live on the{" "}
-              <Link href="/coa" className="text-accent underline-offset-2 hover:underline">
+              <Link href="/coa" className="text-accent underline underline-offset-2">
                 COA / Testing hub
               </Link>
               .
@@ -58,7 +58,7 @@ export default function ContactPage() {
               Track shipments on the{" "}
               <Link
                 href="/track-order"
-                className="text-accent underline-offset-2 hover:underline"
+                className="text-accent underline underline-offset-2"
               >
                 Track Order
               </Link>{" "}

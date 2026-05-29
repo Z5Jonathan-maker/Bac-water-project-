@@ -28,7 +28,7 @@ export default function TrackOrderPage() {
           email, or contact{" "}
           <a
             href={`mailto:${siteConfig.contactEmail}`}
-            className="text-accent underline-offset-2 hover:underline"
+            className="text-accent underline underline-offset-2"
           >
             {siteConfig.contactEmail}
           </a>
@@ -43,7 +43,7 @@ export default function TrackOrderPage() {
           {siteConfig.shipping.deliveryEstimate}. See{" "}
           <Link
             href="/legal/shipping-returns"
-            className="text-accent underline-offset-2 hover:underline"
+            className="text-accent underline underline-offset-2"
           >
             Shipping &amp; Returns
           </Link>{" "}

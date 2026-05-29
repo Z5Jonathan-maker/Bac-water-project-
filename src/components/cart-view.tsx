@@ -6,6 +6,7 @@ import { useCart } from "@/lib/cart-context";
 import { resolveSku, formatTierPrice } from "@/lib/products";
 import { formatUSD } from "@/lib/utils";
 import { buttonVariants } from "@/components/ui/button";
+import { Vial } from "@/components/vial";
 import { microcopy } from "@/config/site.config";
 import { cn } from "@/lib/utils";
 
@@ -39,9 +40,7 @@ export function CartView() {
           return (
             <li key={item.sku} className="flex flex-wrap gap-4 p-5">
               <div className="flex size-16 shrink-0 items-center justify-center rounded-md border border-border bg-surface-subtle">
-                <span className="font-mono text-sm font-medium text-accent">
-                  {line.volume}
-                </span>
+                <Vial className="h-12" />
               </div>
               <div className="min-w-0 flex-1">
                 <p className="font-medium">

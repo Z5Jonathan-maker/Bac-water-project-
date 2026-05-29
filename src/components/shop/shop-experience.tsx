@@ -13,6 +13,7 @@ import {
 } from "@/lib/products";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Vial } from "@/components/vial";
 import { useCart } from "@/lib/cart-context";
 import { cn } from "@/lib/utils";
 
@@ -22,11 +23,30 @@ export function ShopExperience({ initialLine }: { initialLine: LineId }) {
   const router = useRouter();
   const pathname = usePathname();
   const line = getLine(active) ?? lines[0];
+  const optionRefs = React.useRef<(HTMLButtonElement | null)[]>([]);
 
   function selectLine(id: LineId) {
     setActive(id);
     // Keep the URL shareable without a full navigation.
     router.replace(`${pathname}?line=${id}`, { scroll: false });
+  }
+
+  // Arrow-key navigation for the radiogroup (WAI-ARIA roving tabindex).
+  function onToggleKeyDown(e: React.KeyboardEvent, index: number) {
+    const nav: Record<string, number> = {
+      ArrowRight: 1,
+      ArrowDown: 1,
+      ArrowLeft: -1,
+      ArrowUp: -1,
+    };
+    let next: number | null = null;
+    if (e.key in nav) next = (index + nav[e.key] + lines.length) % lines.length;
+    else if (e.key === "Home") next = 0;
+    else if (e.key === "End") next = lines.length - 1;
+    if (next === null) return;
+    e.preventDefault();
+    selectLine(lines[next].id);
+    optionRefs.current[next]?.focus();
   }
 
   return (
@@ -37,14 +57,19 @@ export function ShopExperience({ initialLine }: { initialLine: LineId }) {
         aria-label="Vial size"
         className="inline-flex rounded-lg border border-border bg-surface-subtle p-1"
       >
-        {lines.map((l) => {
+        {lines.map((l, i) => {
           const selected = l.id === active;
           return (
             <button
               key={l.id}
+              ref={(el) => {
+                optionRefs.current[i] = el;
+              }}
               role="radio"
               aria-checked={selected}
+              tabIndex={selected ? 0 : -1}
               onClick={() => selectLine(l.id)}
+              onKeyDown={(e) => onToggleKeyDown(e, i)}
               className={cn(
                 "rounded-md px-5 py-2 text-sm font-medium transition-colors",
                 selected
@@ -103,14 +128,16 @@ function PricingCard({ line, tier }: { line: ProductLine; tier: PackTier }) {
         </Badge>
       )}
 
-      <div className="flex items-baseline justify-between gap-3">
-        <h3 className="text-lg font-semibold tracking-tight">{tier.label}</h3>
-        <span className="shrink-0 font-mono text-xs text-muted-foreground">
-          {tier.size}-pack · {line.volume}
+      <div className="mb-3 flex items-center justify-between border-b border-border pb-4">
+        <Vial volume={line.volume} className="h-16" />
+        <span className="rounded-md bg-surface-subtle px-2.5 py-1 font-mono text-xs font-medium text-muted-foreground">
+          ×{tier.size} vials
         </span>
       </div>
 
-      <div className="mt-4">
+      <h2 className="text-lg font-semibold tracking-tight">{tier.label}</h2>
+
+      <div className="mt-3">
         <p className="text-3xl font-semibold tracking-tight tabular-nums">
           {formatTierPrice(tier)}
         </p>
@@ -136,7 +163,7 @@ function PricingCard({ line, tier }: { line: ProductLine; tier: PackTier }) {
         onClick={add}
         variant={featured ? "default" : "outline"}
         className="mt-6 w-full"
-        aria-label={`Add ${line.volume} ${tier.size}-vial pack to cart`}
+        aria-label={`Add to cart — ${line.volume} ${tier.size}-vial pack`}
       >
         {added ? (
           <>

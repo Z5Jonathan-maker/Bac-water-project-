@@ -50,7 +50,7 @@ export default function FaqPage() {
           Can&apos;t find what you need? Email{" "}
           <a
             href={`mailto:${siteConfig.contactEmail}`}
-            className="text-accent underline-offset-2 hover:underline"
+            className="text-accent underline underline-offset-2"
           >
             {siteConfig.contactEmail}
           </a>{" "}

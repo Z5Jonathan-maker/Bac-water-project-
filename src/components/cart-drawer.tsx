@@ -7,11 +7,14 @@ import { useCart } from "@/lib/cart-context";
 import { resolveSku, formatTierPrice } from "@/lib/products";
 import { formatUSD } from "@/lib/utils";
 import { buttonVariants } from "@/components/ui/button";
+import { Vial } from "@/components/vial";
 import { cn } from "@/lib/utils";
 
 export function CartDrawer() {
   const { items, isOpen, closeCart, setQty, removeItem, subtotalCents, count } =
     useCart();
+  const panelRef = React.useRef<HTMLDivElement>(null);
+  const restoreFocusRef = React.useRef<HTMLElement | null>(null);
 
   // Close on Escape.
   React.useEffect(() => {
@@ -31,6 +34,42 @@ export function CartDrawer() {
     }
   }, [isOpen]);
 
+  // Focus management: move focus into the drawer, trap Tab, restore on close.
+  React.useEffect(() => {
+    if (!isOpen) return;
+    restoreFocusRef.current = document.activeElement as HTMLElement | null;
+
+    const getFocusable = () =>
+      Array.from(
+        panelRef.current?.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        ) ?? [],
+      ).filter((el) => el.offsetParent !== null);
+
+    getFocusable()[0]?.focus();
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== "Tab") return;
+      const els = getFocusable();
+      if (!els.length) return;
+      const first = els[0];
+      const last = els[els.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
+
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      restoreFocusRef.current?.focus?.();
+    };
+  }, [isOpen]);
+
   if (!isOpen) return null;
 
   return (
@@ -40,7 +79,10 @@ export function CartDrawer() {
         onClick={closeCart}
         aria-hidden="true"
       />
-      <div className="absolute right-0 top-0 flex h-full w-full max-w-md flex-col bg-surface shadow-lg">
+      <div
+        ref={panelRef}
+        className="absolute right-0 top-0 flex h-full w-full max-w-md flex-col bg-surface shadow-lg"
+      >
         <div className="flex items-center justify-between border-b border-border px-5 py-4">
           <h2 className="flex items-center gap-2 text-base font-semibold">
             <ShoppingCart className="size-5 text-accent" aria-hidden="true" />
@@ -77,9 +119,7 @@ export function CartDrawer() {
                 return (
                   <li key={item.sku} className="flex gap-3 py-4">
                     <div className="flex size-14 shrink-0 items-center justify-center rounded-md border border-border bg-surface-subtle">
-                      <span className="font-mono text-xs font-medium text-accent">
-                        {line.volume}
-                      </span>
+                      <Vial className="h-10" />
                     </div>
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-medium">

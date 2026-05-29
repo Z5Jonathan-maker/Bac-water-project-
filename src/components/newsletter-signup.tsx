@@ -70,7 +70,7 @@ export function NewsletterSignup() {
         <span>
           I consent to receive occasional research-supply updates by email and have
           read the{" "}
-          <Link href="/legal/privacy" className="text-accent underline-offset-2 hover:underline">
+          <Link href="/legal/privacy" className="text-accent underline underline-offset-2">
             Privacy Policy
           </Link>
           . Unsubscribe anytime.

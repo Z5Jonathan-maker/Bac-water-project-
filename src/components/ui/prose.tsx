@@ -21,7 +21,7 @@ export function Prose({
         "[&_ul]:mt-3 [&_ul]:list-disc [&_ul]:space-y-1.5 [&_ul]:pl-5 [&_ul]:text-muted-foreground",
         "[&_li]:marker:text-border",
         "[&_strong]:font-semibold [&_strong]:text-foreground",
-        "[&_a]:text-accent [&_a]:underline-offset-2 hover:[&_a]:underline",
+        "[&_a]:text-accent [&_a]:underline [&_a]:underline-offset-2",
         className,
       )}
     >

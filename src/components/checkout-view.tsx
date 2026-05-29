@@ -157,6 +157,9 @@ export function CheckoutView() {
           <ShieldCheck className="size-3.5" aria-hidden="true" />
           Payments processed securely. Cards are never stored on our servers.
         </p>
+        <p className="mt-2 text-center font-mono text-[11px] uppercase tracking-wide text-muted-foreground">
+          Visa · Mastercard · Amex · Discover
+        </p>
       </aside>
     </div>
   );

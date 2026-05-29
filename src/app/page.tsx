@@ -17,6 +17,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { TrustStrip } from "@/components/trust-strip";
 import { FaqAccordion } from "@/components/faq-accordion";
+import { Vial } from "@/components/vial";
 import { cn } from "@/lib/utils";
 
 export default function HomePage() {
@@ -31,8 +32,9 @@ export default function HomePage() {
       />
 
       {/* Hero */}
-      <section className="border-b border-border bg-gradient-to-b from-accent-soft/40 to-surface">
-        <div className="container-page grid items-center gap-12 py-16 lg:grid-cols-[1.1fr_0.9fr] lg:py-24">
+      <section className="relative overflow-hidden border-b border-border bg-gradient-to-b from-accent-soft/40 to-surface">
+        <div className="bg-blueprint pointer-events-none absolute inset-0 opacity-60" aria-hidden="true" />
+        <div className="container-page relative grid items-center gap-12 py-16 lg:grid-cols-[1.1fr_0.9fr] lg:py-24">
           <div>
             <Badge variant="soft">
               <FlaskConical className="size-3.5" aria-hidden="true" />
@@ -60,25 +62,28 @@ export default function HomePage() {
             </p>
           </div>
 
-          {/* Spec card visual */}
-          <div className="rounded-2xl border border-border bg-card p-6 shadow-md">
-            <div className="flex items-center justify-between border-b border-border pb-4">
-              <span className="font-mono text-xs uppercase tracking-widest text-accent">
-                Specification
-              </span>
-              <Microscope className="size-5 text-muted-foreground" aria-hidden="true" />
+          {/* Product + spec card visual */}
+          <div className="flex flex-col items-center gap-6">
+            <Vial volume="10ML" className="h-44" />
+            <div className="w-full rounded-2xl border border-border bg-card p-6 shadow-md">
+              <div className="flex items-center justify-between border-b border-border pb-4">
+                <span className="font-mono text-xs uppercase tracking-widest text-accent">
+                  Specification
+                </span>
+                <Microscope className="size-5 text-muted-foreground" aria-hidden="true" />
+              </div>
+              <dl className="mt-4 space-y-3">
+                {productSpecs.slice(0, 5).map((spec) => (
+                  <div
+                    key={spec.label}
+                    className="flex items-baseline justify-between gap-4 text-sm"
+                  >
+                    <dt className="text-muted-foreground">{spec.label}</dt>
+                    <dd className="text-right font-medium">{spec.value}</dd>
+                  </div>
+                ))}
+              </dl>
             </div>
-            <dl className="mt-4 space-y-3">
-              {productSpecs.slice(0, 5).map((spec) => (
-                <div
-                  key={spec.label}
-                  className="flex items-baseline justify-between gap-4 text-sm"
-                >
-                  <dt className="text-muted-foreground">{spec.label}</dt>
-                  <dd className="text-right font-medium">{spec.value}</dd>
-                </div>
-              ))}
-            </dl>
           </div>
         </div>
 
@@ -111,13 +116,11 @@ export default function HomePage() {
               key={line.id}
               className="flex flex-col rounded-2xl border border-border bg-card p-7"
             >
-              <div className="flex items-center justify-between">
-                <span className="font-mono text-2xl font-semibold tracking-tight text-accent">
-                  {line.volume}
-                </span>
+              <div className="flex items-start justify-between">
+                <Vial volume={line.volume} className="h-28" />
                 {line.primary && <Badge variant="soft">Hero line</Badge>}
               </div>
-              <h3 className="mt-3 text-lg font-semibold">{line.name}</h3>
+              <h3 className="mt-4 text-lg font-semibold">{line.name}</h3>
               <p className="mt-2 flex-1 text-sm text-muted-foreground">
                 {line.summary}
               </p>
@@ -196,20 +199,40 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Full specs */}
+      {/* Full specs — technical mono data table */}
       <section className="container-page py-20">
-        <h2 className="text-3xl font-semibold tracking-tight">Specifications</h2>
-        <dl className="mt-8 grid gap-x-10 gap-y-5 sm:grid-cols-2">
-          {productSpecs.map((spec) => (
-            <div
-              key={spec.label}
-              className="flex items-baseline justify-between gap-6 border-b border-border pb-4"
-            >
-              <dt className="text-sm text-muted-foreground">{spec.label}</dt>
-              <dd className="text-right text-sm font-medium">{spec.value}</dd>
-            </div>
-          ))}
-        </dl>
+        <div className="flex items-end justify-between gap-4">
+          <h2 className="text-3xl font-semibold tracking-tight">Specifications</h2>
+          <span className="hidden font-mono text-xs uppercase tracking-widest text-muted-foreground sm:block">
+            Spec sheet
+          </span>
+        </div>
+        <div className="mt-8 overflow-hidden rounded-xl border border-border">
+          <table className="w-full text-sm">
+            <caption className="sr-only">Product specifications</caption>
+            <tbody>
+              {productSpecs.map((spec, i) => (
+                <tr
+                  key={spec.label}
+                  className={cn(
+                    "border-b border-border last:border-0",
+                    i % 2 === 1 && "bg-surface-subtle/60",
+                  )}
+                >
+                  <th
+                    scope="row"
+                    className="w-2/5 px-5 py-3.5 text-left align-top font-medium text-muted-foreground"
+                  >
+                    {spec.label}
+                  </th>
+                  <td className="px-5 py-3.5 font-mono text-foreground">
+                    {spec.value}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </section>
 
       {/* FAQ teaser */}
