@@ -13,7 +13,7 @@ import {
 } from "@/lib/products";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Vial } from "@/components/vial";
+import { VialCluster } from "@/components/vial";
 import { useCart } from "@/lib/cart-context";
 import { cn } from "@/lib/utils";
 
@@ -128,8 +128,8 @@ function PricingCard({ line, tier }: { line: ProductLine; tier: PackTier }) {
         </Badge>
       )}
 
-      <div className="mb-3 flex items-center justify-between border-b border-border pb-4">
-        <Vial volume={line.volume} className="h-16" />
+      <div className="mb-3 flex items-end justify-between border-b border-border pb-4">
+        <VialCluster size={tier.size} volume={line.volume} />
         <span className="rounded-md bg-surface-subtle px-2.5 py-1 font-mono text-xs font-medium text-muted-foreground">
           ×{tier.size} vials
         </span>

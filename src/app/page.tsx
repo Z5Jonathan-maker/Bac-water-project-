@@ -3,7 +3,6 @@ import {
   ArrowRight,
   FileText,
   FlaskConical,
-  ShieldCheck,
   Microscope,
   PackageCheck,
 } from "lucide-react";
@@ -40,8 +39,9 @@ export default function HomePage() {
               <FlaskConical className="size-3.5" aria-hidden="true" />
               Research / Laboratory Use Only
             </Badge>
-            <h1 className="mt-5 text-balance text-4xl font-semibold tracking-tight sm:text-5xl">
-              Sterile bacteriostatic water, documented per lot.
+            <h1 className="mt-5 font-display text-balance text-4xl font-semibold tracking-tight sm:text-5xl">
+              Sterile bacteriostatic water,{" "}
+              <span className="text-accent">documented per lot.</span>
             </h1>
             <p className="mt-5 max-w-xl text-pretty text-lg leading-relaxed text-muted-foreground">
               {microcopy.heroSubline}
@@ -96,7 +96,8 @@ export default function HomePage() {
       <section className="container-page py-20">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="max-w-2xl">
-            <h2 className="text-3xl font-semibold tracking-tight">
+            <SectionLabel n="01">Catalog</SectionLabel>
+            <h2 className="font-display text-3xl font-semibold tracking-tight">
               Two lines. Six pack sizes. Better per-vial value at volume.
             </h2>
             <p className="mt-3 text-muted-foreground">
@@ -146,22 +147,33 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* COA / testing proof */}
-      <section className="border-y border-border bg-surface-subtle">
-        <div className="container-page grid gap-10 py-20 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
+      {/* COA / testing proof — dark feature band */}
+      <section className="relative overflow-hidden bg-foreground text-background">
+        <div className="bg-blueprint pointer-events-none absolute inset-0 opacity-10" aria-hidden="true" />
+        <div className="container-page relative grid gap-10 py-20 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
           <div>
-            <Badge variant="soft">
-              <ShieldCheck className="size-3.5" aria-hidden="true" /> Trust engine
-            </Badge>
-            <h2 className="mt-4 text-3xl font-semibold tracking-tight">
+            <div className="mb-4 flex items-center gap-3">
+              <span className="font-mono text-xs font-medium text-accent">02</span>
+              <span className="h-px w-8 bg-accent" />
+              <span className="font-mono text-xs uppercase tracking-[0.18em] text-background/60">
+                Verification
+              </span>
+            </div>
+            <h2 className="font-display text-3xl font-semibold tracking-tight">
               Per-lot certificates, not marketing claims.
             </h2>
-            <p className="mt-3 text-muted-foreground">
+            <p className="mt-3 text-background/70">
               Every released lot is tested by a third-party laboratory. Each
               certificate lists the lot number, test date, methods, identity, and
               storage — published batch by batch as lots clear.
             </p>
-            <Link href="/coa" className={cn(buttonVariants(), "mt-6")}>
+            <Link
+              href="/coa"
+              className={cn(
+                buttonVariants(),
+                "mt-6 bg-background text-foreground hover:bg-background/90",
+              )}
+            >
               <FileText className="size-4" /> Open the COA / Testing hub
             </Link>
           </div>
@@ -189,10 +201,13 @@ export default function HomePage() {
                 body: "Sealed multi-dose vials, made in the USA.",
               },
             ].map(({ icon: Icon, title, body }) => (
-              <li key={title} className="rounded-xl border border-border bg-card p-5">
+              <li
+                key={title}
+                className="rounded-xl border border-background/15 bg-background/5 p-5"
+              >
                 <Icon className="size-5 text-accent" aria-hidden="true" />
                 <h3 className="mt-3 text-sm font-semibold">{title}</h3>
-                <p className="mt-1 text-sm text-muted-foreground">{body}</p>
+                <p className="mt-1 text-sm text-background/65">{body}</p>
               </li>
             ))}
           </ul>
@@ -201,8 +216,11 @@ export default function HomePage() {
 
       {/* Full specs — technical mono data table */}
       <section className="container-page py-20">
+        <SectionLabel n="03">Specification</SectionLabel>
         <div className="flex items-end justify-between gap-4">
-          <h2 className="text-3xl font-semibold tracking-tight">Specifications</h2>
+          <h2 className="font-display text-3xl font-semibold tracking-tight">
+            Specifications
+          </h2>
           <span className="hidden font-mono text-xs uppercase tracking-widest text-muted-foreground sm:block">
             Spec sheet
           </span>
@@ -238,8 +256,9 @@ export default function HomePage() {
       {/* FAQ teaser */}
       <section className="border-t border-border bg-surface-subtle">
         <div className="container-page py-20">
+          <SectionLabel n="04">Support</SectionLabel>
           <div className="flex flex-wrap items-end justify-between gap-4">
-            <h2 className="text-3xl font-semibold tracking-tight">
+            <h2 className="font-display text-3xl font-semibold tracking-tight">
               Frequently asked
             </h2>
             <Link href="/faq" className={cn(buttonVariants({ variant: "ghost" }))}>
@@ -252,16 +271,17 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Final CTA */}
+      {/* Final CTA — confident accent band */}
       <section className="container-page py-20">
-        <div className="rounded-2xl border border-border bg-foreground px-8 py-14 text-center text-background">
-          <h2 className="text-balance text-3xl font-semibold tracking-tight">
+        <div className="relative overflow-hidden rounded-2xl bg-accent px-8 py-16 text-center text-accent-foreground">
+          <div className="bg-blueprint pointer-events-none absolute inset-0 opacity-15" aria-hidden="true" />
+          <h2 className="relative font-display text-balance text-3xl font-semibold tracking-tight sm:text-4xl">
             Order sterile, documented bacteriostatic water.
           </h2>
-          <p className="mx-auto mt-3 max-w-xl text-background/70">
+          <p className="relative mx-auto mt-3 max-w-xl text-accent-foreground/80">
             Free shipping on every order and pack size. Per-lot documentation.
           </p>
-          <div className="mt-8 flex justify-center">
+          <div className="relative mt-8 flex justify-center">
             <Link
               href="/shop"
               className={cn(
@@ -272,9 +292,24 @@ export default function HomePage() {
               Shop now <ArrowRight className="size-4" />
             </Link>
           </div>
-          <p className="mt-6 text-xs text-background/60">{microcopy.disclosure}</p>
+          <p className="relative mt-6 text-xs text-accent-foreground/70">
+            {microcopy.disclosure}
+          </p>
         </div>
       </section>
     </>
+  );
+}
+
+/** Editorial section marker: number · rule · label (mono, technical). */
+function SectionLabel({ n, children }: { n: string; children: React.ReactNode }) {
+  return (
+    <div className="mb-4 flex items-center gap-3">
+      <span className="font-mono text-xs font-medium text-accent">{n}</span>
+      <span className="h-px w-8 bg-accent" />
+      <span className="font-mono text-xs uppercase tracking-[0.18em] text-muted-foreground">
+        {children}
+      </span>
+    </div>
   );
 }

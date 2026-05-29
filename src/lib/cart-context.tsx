@@ -2,70 +2,14 @@
 
 import * as React from "react";
 import type { LineId, PackSize } from "@/config/products.config";
-import { resolveSku, skuFor } from "@/lib/products";
+import { resolveSku } from "@/lib/products";
+import {
+  cartReducer,
+  STORAGE_KEY,
+  type CartItem,
+} from "@/lib/cart-reducer";
 
-export interface CartItem {
-  sku: string;
-  lineId: LineId;
-  size: PackSize;
-  qty: number;
-}
-
-interface CartState {
-  items: CartItem[];
-}
-
-type CartAction =
-  | { type: "ADD"; lineId: LineId; size: PackSize; qty: number }
-  | { type: "SET_QTY"; sku: string; qty: number }
-  | { type: "REMOVE"; sku: string }
-  | { type: "CLEAR" }
-  | { type: "HYDRATE"; items: CartItem[] };
-
-const STORAGE_KEY = "steriva.cart.v1";
-const MAX_QTY = 99;
-
-function reducer(state: CartState, action: CartAction): CartState {
-  switch (action.type) {
-    case "HYDRATE":
-      return { items: action.items };
-    case "ADD": {
-      const sku = skuFor(action.lineId, action.size);
-      const existing = state.items.find((i) => i.sku === sku);
-      if (existing) {
-        return {
-          items: state.items.map((i) =>
-            i.sku === sku
-              ? { ...i, qty: Math.min(MAX_QTY, i.qty + action.qty) }
-              : i,
-          ),
-        };
-      }
-      return {
-        items: [
-          ...state.items,
-          { sku, lineId: action.lineId, size: action.size, qty: action.qty },
-        ],
-      };
-    }
-    case "SET_QTY":
-      return {
-        items: state.items
-          .map((i) =>
-            i.sku === action.sku
-              ? { ...i, qty: Math.max(0, Math.min(MAX_QTY, action.qty)) }
-              : i,
-          )
-          .filter((i) => i.qty > 0),
-      };
-    case "REMOVE":
-      return { items: state.items.filter((i) => i.sku !== action.sku) };
-    case "CLEAR":
-      return { items: [] };
-    default:
-      return state;
-  }
-}
+export type { CartItem };
 
 interface CartContextValue {
   items: CartItem[];
@@ -83,7 +27,7 @@ interface CartContextValue {
 const CartContext = React.createContext<CartContextValue | null>(null);
 
 export function CartProvider({ children }: { children: React.ReactNode }) {
-  const [state, dispatch] = React.useReducer(reducer, { items: [] });
+  const [state, dispatch] = React.useReducer(cartReducer, { items: [] });
   const [isOpen, setIsOpen] = React.useState(false);
   // Skip the very first persist pass so we never overwrite stored data with
   // the initial empty state before hydration completes (uses a ref to avoid
@@ -113,6 +57,24 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     }
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state.items));
   }, [state.items]);
+
+  // Keep the cart in sync across browser tabs.
+  React.useEffect(() => {
+    const onStorage = (e: StorageEvent) => {
+      if (e.key !== STORAGE_KEY) return;
+      try {
+        const parsed = e.newValue ? (JSON.parse(e.newValue) as CartItem[]) : [];
+        dispatch({
+          type: "HYDRATE",
+          items: parsed.filter((i) => resolveSku(i.sku)),
+        });
+      } catch {
+        /* ignore malformed storage */
+      }
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, []);
 
   const { count, subtotalCents } = React.useMemo(() => {
     let count = 0;
