@@ -103,12 +103,10 @@ function PricingCard({ line, tier }: { line: ProductLine; tier: PackTier }) {
         </Badge>
       )}
 
-      <div className="flex items-baseline justify-between">
-        <h3 className="text-lg font-semibold tracking-tight">
-          {tier.size}-vial pack
-        </h3>
-        <span className="font-mono text-xs text-muted-foreground">
-          {line.volume}
+      <div className="flex items-baseline justify-between gap-3">
+        <h3 className="text-lg font-semibold tracking-tight">{tier.label}</h3>
+        <span className="shrink-0 font-mono text-xs text-muted-foreground">
+          {tier.size}-pack · {line.volume}
         </span>
       </div>
 

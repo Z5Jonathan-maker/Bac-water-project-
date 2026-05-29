@@ -3,30 +3,23 @@
  * =========================================================================
  * Every price, per-vial figure, badge, and label rendered on the storefront
  * is DERIVED from this file (see src/lib/products.ts). Never hardcode prices
- * in components or pages.
- *
- * ⚠️  PLACEHOLDER PRICING — REPLACE BEFORE LAUNCH
- *     The `priceCents` values below are structurally-correct placeholders so
- *     the storefront renders. Replace each with the real price verified
- *     against Pirate Ship labels from origin ZIP (see launch punch-list).
- *
- * 🔒 The `_marginNote` fields are INTERNAL ONLY. They are never rendered to
- *     customers — they exist purely as a pricing worksheet for the operator.
+ * in components or pages. Free shipping is baked into every price — the UI
+ * shows "Free Shipping", never a separate shipping line.
  */
 
 export type LineId = "10ml" | "3ml";
 export type PackSize = 10 | 20 | 30 | 50 | 100 | 200;
-export type BadgeKind = "popular" | "value" | "starter";
+export type BadgeKind = "popular" | "value" | "top" | "max";
 
 export interface PackTier {
   /** Number of vials in the pack. */
   size: PackSize;
-  /** Total pack price in integer cents (Stripe-ready). Free shipping baked in. */
+  /** Merchandising label shown as the tier's title. */
+  label: string;
+  /** Total pack price in integer cents (Stripe-ready). Free shipping included. */
   priceCents: number;
-  /** Optional merchandising badge (config-driven, never hardcoded in UI). */
+  /** Optional badge chip (config-driven, never hardcoded in UI). */
   badge?: BadgeKind;
-  /** INTERNAL pricing worksheet note — NEVER rendered. */
-  _marginNote?: string;
 }
 
 export interface ProductLine {
@@ -45,10 +38,12 @@ export interface ProductLine {
 /** Vials available per pack, in display order. */
 export const PACK_SIZES: PackSize[] = [10, 20, 30, 50, 100, 200];
 
+/** Badge chip text, by kind. */
 export const BADGE_LABELS: Record<BadgeKind, string> = {
-  starter: "Starter pack",
-  popular: "Most popular",
-  value: "Best value",
+  popular: "MOST POPULAR",
+  value: "BEST VALUE",
+  top: "TOP TIER",
+  max: "MAX LAB",
 };
 
 export const productLines: ProductLine[] = [
@@ -61,13 +56,12 @@ export const productLines: ProductLine[] = [
     order: 1,
     primary: true,
     tiers: [
-      // TODO(pricing): replace placeholder priceCents with verified figures.
-      { size: 10, priceCents: 8900, badge: "starter", _marginNote: "placeholder" },
-      { size: 20, priceCents: 14900, _marginNote: "placeholder" },
-      { size: 30, priceCents: 19900, _marginNote: "placeholder" },
-      { size: 50, priceCents: 29900, badge: "popular", _marginNote: "placeholder" },
-      { size: 100, priceCents: 49900, _marginNote: "placeholder" },
-      { size: 200, priceCents: 89900, badge: "value", _marginNote: "placeholder" },
+      { size: 10, label: "Starter Pack", priceCents: 13500 },
+      { size: 20, label: "Most Popular", priceCents: 23900, badge: "popular" },
+      { size: 30, label: "Best Value", priceCents: 32900, badge: "value" },
+      { size: 50, label: "Bulk Research Supply", priceCents: 52900 },
+      { size: 100, label: "Lab Stock Pack", priceCents: 94900, badge: "top" },
+      { size: 200, label: "Wholesale Tier", priceCents: 169900, badge: "max" },
     ],
   },
   {
@@ -79,13 +73,12 @@ export const productLines: ProductLine[] = [
     order: 2,
     primary: false,
     tiers: [
-      // 3ML line priced at ~80% of the 10ML line (placeholders — verify).
-      { size: 10, priceCents: 7100, badge: "starter", _marginNote: "placeholder" },
-      { size: 20, priceCents: 11900, _marginNote: "placeholder" },
-      { size: 30, priceCents: 15900, _marginNote: "placeholder" },
-      { size: 50, priceCents: 23900, badge: "popular", _marginNote: "placeholder" },
-      { size: 100, priceCents: 39900, _marginNote: "placeholder" },
-      { size: 200, priceCents: 71900, badge: "value", _marginNote: "placeholder" },
+      { size: 10, label: "Starter Pack", priceCents: 10900 },
+      { size: 20, label: "Most Popular", priceCents: 18900, badge: "popular" },
+      { size: 30, label: "Best Value", priceCents: 25900, badge: "value" },
+      { size: 50, label: "Bulk Research Supply", priceCents: 41900 },
+      { size: 100, label: "Lab Stock Pack", priceCents: 74900, badge: "top" },
+      { size: 200, label: "Wholesale Tier", priceCents: 134900, badge: "max" },
     ],
   },
 ];
